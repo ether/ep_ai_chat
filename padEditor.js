@@ -16,6 +16,13 @@ const logger = log4js.getLogger('ep_ai_chat:editor');
 const SYSTEM_AUTHOR_ID = 'a.ep-ai-chat-system';
 
 /**
+ * Name of the socket.io room that holds a pad's sockets. Newer Etherpad cores
+ * prefix pad rooms and export `padRoom()`; older ones use the bare pad id.
+ */
+const padRoom = (padId) => (typeof padMessageHandler.padRoom === 'function'
+  ? padMessageHandler.padRoom(padId) : padId);
+
+/**
  * Broadcast AI author info to all clients on a pad so the AI
  * appears in the user/author list with name and color.
  *
@@ -31,7 +38,7 @@ const announceAiAuthor = async (padId, authorId, io) => {
           `announceAiAuthor: skipped — authorInfo=${!!authorInfo} io=${!!io}`);
       return;
     }
-    io.sockets.in(padId).emit('message', {
+    io.sockets.in(padRoom(padId)).emit('message', {
       type: 'COLLABROOM',
       data: {
         type: 'USER_NEWINFO',
@@ -130,3 +137,4 @@ const applyEdit = async (pad, edit, io = null) => {
 
 exports.applyEdit = applyEdit;
 exports.announceAiAuthor = announceAiAuthor;
+exports.padRoom = padRoom;

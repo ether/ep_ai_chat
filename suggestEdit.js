@@ -3,6 +3,7 @@
 const padMessageHandler = require('ep_etherpad-lite/node/handler/PadMessageHandler');
 const {Builder} = require('ep_etherpad-lite/static/js/Builder');
 const log4js = require('ep_etherpad-lite/node_modules/log4js');
+const {padRoom} = require('./padEditor');
 const logger = log4js.getLogger('ep_ai_chat:suggest');
 
 const suggestEdit = async (pad, edit, deps) => {
@@ -55,7 +56,7 @@ const suggestEdit = async (pad, edit, deps) => {
 
   if (io) {
     try {
-      io.to(pad.id).emit('pushAddComment', commentId, comment);
+      io.to(padRoom(pad.id)).emit('pushAddComment', commentId, comment);
     } catch (err) {
       logger.warn(`pushAddComment broadcast failed: ${err.message}`);
     }
